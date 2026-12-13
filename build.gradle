@@ -8,8 +8,8 @@ group = project.maven_group
 repositories {
     mavenCentral()
     maven { url = 'https://maven.fabricmc.net/' }
-    // Репозиторий для MixinExtras
-    maven { url = 'https://maven.llamalad7.dev/' } 
+    maven { url = 'https://maven.shedaniel.me/' }          // Cloth Config
+    maven { url = 'https://maven.terraformersmc.com/releases/' } // Mod Menu
 }
 
 dependencies {
@@ -17,9 +17,11 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    
-    // Подключаем MixinExtras
-    include(implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:0.4.1")))
+
+    // Cloth Config (версия для 1.21.11)
+    modApi "me.shedaniel.cloth:cloth-config-fabric:21.11.150"
+    // Mod Menu
+    modApi "com.terraformersmc:modmenu:17.0.0"
 }
 
 loom {
