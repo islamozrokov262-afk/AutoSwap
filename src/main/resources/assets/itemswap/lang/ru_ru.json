@@ -1,0 +1,10 @@
+{
+  "text.autoconfig.itemswap.title": "Настройки Item Swap",
+  "text.autoconfig.itemswap.option.mode": "Режим по умолчанию",
+  "text.autoconfig.itemswap.option.openWheelKey": "Клавиша открытия колеса",
+  "text.autoconfig.itemswap.option.modeSwitchKey": "Клавиша смены режима",
+  "text.autoconfig.itemswap.option.simpleSwapKey": "Клавиша простого свапа",
+  "text.autoconfig.itemswap.option.simpleItem1": "Первый предмет (Simple)",
+  "text.autoconfig.itemswap.option.simpleItem2": "Второй предмет (Simple)",
+  "text.autoconfig.itemswap.option.wheelItems": "Слоты колеса"
+}
