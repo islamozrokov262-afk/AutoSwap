@@ -10,7 +10,7 @@ public class ItemSwapMod implements ClientModInitializer {
         ItemSwapConfig.init();
         ClientTickEvents.END_CLIENT_TICK.register(ItemSwapModule.INSTANCE::onTick);
         HudRenderCallback.EVENT.register((context, tickCounter) -> {
-            ItemSwapModule.INSTANCE.renderWheel(context, tickCounter);
+            ItemSwapModule.INSTANCE.renderWheel(context, tickCounter); // ИЗМЕНЕНО
         });
     }
 }
