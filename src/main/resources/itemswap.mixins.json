@@ -3,7 +3,8 @@
   "package": "ru.itemswap.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "MouseMixin"
+    "MouseMixin",
+    "HandledScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
