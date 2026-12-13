@@ -1,0 +1,10 @@
+{
+  "text.autoconfig.itemswap.title": "Item Swap Config",
+  "text.autoconfig.itemswap.option.mode": "Default Mode",
+  "text.autoconfig.itemswap.option.openWheelKey": "Open Wheel Key",
+  "text.autoconfig.itemswap.option.modeSwitchKey": "Switch Mode Key",
+  "text.autoconfig.itemswap.option.simpleSwapKey": "Simple Swap Key",
+  "text.autoconfig.itemswap.option.simpleItem1": "Simple Item 1",
+  "text.autoconfig.itemswap.option.simpleItem2": "Simple Item 2",
+  "text.autoconfig.itemswap.option.wheelItems": "Wheel Slots"
+}
