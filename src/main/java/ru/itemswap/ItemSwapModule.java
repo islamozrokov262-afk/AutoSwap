@@ -2,6 +2,7 @@ package ru.itemswap;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.Item;
@@ -24,17 +25,18 @@ public class ItemSwapModule {
     private boolean wheelOpen = false;
     private int selectedWheelIndex = -1;
     private boolean simpleToggle = false;
+    private int pendingPickSlot = -1; // Для выбора предмета
 
-    public boolean isWheelOpen() {
-        return wheelOpen;
-    }
+    public boolean isWheelOpen() { return wheelOpen; }
+    public int getPendingPickSlot() { return pendingPickSlot; }
+    public void setPendingPickSlot(int slot) { this.pendingPickSlot = slot; }
 
     public void onTick(MinecraftClient mc) {
         if (mc.player == null) return;
 
         ItemSwapConfig cfg = ItemSwapConfig.get();
 
-        // Переключение режима по бинду
+        // Переключение режима по бинду (Middle Mouse / Mouse 4)
         if (InputUtil.isKeyPressed(mc.getWindow(), KeybindManager.modeSwitchKey().getCode())) {
             cfg.mode = (cfg.mode == SwapMode.WHEEL) ? SwapMode.SIMPLE : SwapMode.WHEEL;
             mc.player.sendMessage(Text.literal("§a[ItemSwap] Режим: " + cfg.mode), true);
@@ -42,7 +44,7 @@ public class ItemSwapModule {
 
         if (cfg.mode == SwapMode.WHEEL) {
             if (InputUtil.isKeyPressed(mc.getWindow(), KeybindManager.openWheelKey().getCode())) {
-                if (!wheelOpen) {
+                if (!wheelOpen && mc.currentScreen == null) {
                     wheelOpen = true;
                     mc.mouse.unlockCursor();
                 }
@@ -62,14 +64,26 @@ public class ItemSwapModule {
 
         if (selectedWheelIndex != -1) {
             String itemId = ItemSwapConfig.get().wheelItems[selectedWheelIndex];
-            if (!itemId.equals("minecraft:air")) {
-                if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-                    executeGrimSwap(itemId, 45); // 45 = офф-хенд
-                    closeWheel();
-                } else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
-                    executeGrimSwap(itemId, 5); // 5 = шлем
+            
+            // ЛКМ - Выбрать/Использовать
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                if (itemId.equals("minecraft:air") || itemId.isEmpty()) {
+                    // Если слот пуст - открываем инвентарь для выбора
+                    pendingPickSlot = selectedWheelIndex;
+                    wheelOpen = false; // Закрываем колесо
+                    mc.mouse.lockCursor();
+                    mc.setScreen(new InventoryScreen(mc.player));
+                } else {
+                    // Если предмет есть - свапаем в офф-хенд
+                    executeGrimSwap(itemId, 45);
                     closeWheel();
                 }
+            } 
+            // ПКМ - Очистить слот
+            else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+                ItemSwapConfig.get().wheelItems[selectedWheelIndex] = "minecraft:air";
+                mc.player.sendMessage(Text.literal("§e[ItemSwap] Слот " + (selectedWheelIndex + 1) + " очищен"), true);
+                closeWheel();
             }
         }
     }
@@ -91,15 +105,13 @@ public class ItemSwapModule {
 
         int slot = findItemSlot(mc, item);
         if (slot != -1) {
-            executeGrimSwapBySlot(slot, 45); // 45 = офф-хенд
+            executeGrimSwapBySlot(slot, 45);
         }
     }
 
     private int findItemSlot(MinecraftClient mc, Item item) {
         for (int i = 0; i < 36; i++) {
-            if (mc.player.getInventory().getStack(i).getItem() == item) {
-                return i;
-            }
+            if (mc.player.getInventory().getStack(i).getItem() == item) return i;
         }
         return -1;
     }
@@ -108,9 +120,7 @@ public class ItemSwapModule {
         Item item = Registries.ITEM.get(Identifier.tryParse(itemId));
         if (item == Items.AIR) return;
         int slot = findItemSlot(MinecraftClient.getInstance(), item);
-        if (slot != -1) {
-            executeGrimSwapBySlot(slot, targetSlot);
-        }
+        if (slot != -1) executeGrimSwapBySlot(slot, targetSlot);
     }
 
     private void executeGrimSwapBySlot(int invSlot, int targetSlot) {
@@ -120,9 +130,7 @@ public class ItemSwapModule {
         int syncId = mc.player.currentScreenHandler.syncId;
         boolean wasSprinting = mc.player.isSprinting();
 
-        if (wasSprinting) {
-            mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, ClientCommandC2SPacket.Mode.STOP_SPRINTING));
-        }
+        if (wasSprinting) mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, ClientCommandC2SPacket.Mode.STOP_SPRINTING));
         mc.player.networkHandler.sendPacket(new PlayerInputC2SPacket(new PlayerInput(false, false, false, false, false, false, false)));
 
         if (invSlot >= 0 && invSlot <= 8) {
@@ -134,22 +142,17 @@ public class ItemSwapModule {
         }
 
         mc.player.networkHandler.sendPacket(new CloseHandledScreenC2SPacket(syncId));
-
-        if (wasSprinting) {
-            mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, ClientCommandC2SPacket.Mode.START_SPRINTING));
-        }
+        if (wasSprinting) mc.player.networkHandler.sendPacket(new ClientCommandC2SPacket(mc.player, ClientCommandC2SPacket.Mode.START_SPRINTING));
     }
 
     public void renderWheel(DrawContext context, RenderTickCounter tickCounter) {
+        // (Оставляем без изменений, рендер круга)
         if (!wheelOpen) return;
         MinecraftClient mc = MinecraftClient.getInstance();
-
         int centerX = mc.getWindow().getScaledWidth() / 2;
         int centerY = mc.getWindow().getScaledHeight() / 2;
-
         double mouseX = mc.mouse.getX() * mc.getWindow().getScaledWidth() / (double) mc.getWindow().getWidth();
         double mouseY = mc.mouse.getY() * mc.getWindow().getScaledHeight() / (double) mc.getWindow().getHeight();
-
         double dx = mouseX - centerX;
         double dy = mouseY - centerY;
         double dist = Math.sqrt(dx * dx + dy * dy);
@@ -163,7 +166,7 @@ public class ItemSwapModule {
         }
 
         context.fill(centerX - 100, centerY - 100, centerX + 100, centerY + 100, new Color(0, 0, 0, 100).getRGB());
-        context.drawCenteredTextWithShadow(mc.textRenderer, "Колесо открыто. Слот: " + selectedWheelIndex, centerX, centerY - 10, 0xFFFFFF);
-        context.drawCenteredTextWithShadow(mc.textRenderer, "ЛКМ — в руку, ПКМ — на голову", centerX, centerY + 10, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(mc.textRenderer, "Слот: " + selectedWheelIndex, centerX, centerY - 10, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(mc.textRenderer, "ЛКМ — свап/выбор | ПКМ — очистить", centerX, centerY + 10, 0xFFFFFF);
     }
 }
