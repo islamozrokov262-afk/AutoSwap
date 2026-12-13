@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "itemswap",
+  "version": "${version}",
+  "name": "Item Swap",
+  "description": "Radial wheel + simple item swap",
+  "authors": [],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["ru.itemswap.ItemSwapMod"],
+    "modmenu": ["ru.itemswap.ModMenuIntegration"]
+  },
+  "mixins": ["itemswap.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.6",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*",
+    "cloth-config": "*"
+  }
+}
