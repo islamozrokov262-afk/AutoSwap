@@ -2,7 +2,7 @@ package ru.itemswap.mixin;
 
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
-import net.minecraft.client.input.Click;
+import net.minecraft.client.gui.Click; // <-- ПРАВИЛЬНЫЙ ИМПОРТ
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.screen.slot.Slot;
@@ -20,7 +20,7 @@ public class HandledScreenMixin {
     
     @Shadow protected Slot focusedSlot;
 
-    // Теперь метод принимает Click и boolean (двойной клик)
+    // Сигнатура для 1.21.11: (Click, boolean)
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void itemswap$mouseClicked(Click click, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
         int pendingSlot = ItemSwapModule.INSTANCE.getPendingPickSlot();
@@ -28,12 +28,10 @@ public class HandledScreenMixin {
         
         HandledScreen<?> screen = (HandledScreen<?>) (Object) this;
         
-        // Проверяем, есть ли предмет на курсоре
         if (screen.getScreenHandler().getCursorStack() != null && !screen.getScreenHandler().getCursorStack().isEmpty()) {
             saveItemToWheel(pendingSlot, screen.getScreenHandler().getCursorStack());
             cir.setReturnValue(true);
         } 
-        // Проверяем слот, на который навели мышь
         else if (this.focusedSlot != null && !this.focusedSlot.getStack().isEmpty()) {
             saveItemToWheel(pendingSlot, this.focusedSlot.getStack());
             cir.setReturnValue(true);
